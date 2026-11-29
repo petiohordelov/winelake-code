@@ -1,0 +1,74 @@
+/* How a report looks, on screen and on paper (print.css adds the A4 part).
+   The agent writes only structure and the classes num, total, note, kpis,
+   kpi, kpi-label, kpi-value (knowledge/30-spravka.md); everything visual is
+   here. The fixed reports (batch trace, work cards) add page and facts. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  padding: 2.2rem 2.6rem 2.6rem;
+  font-family: var(--font);
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+  font-variant-numeric: lining-nums;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+
+/* --- header -------------------------------------------------------------------- */
+
+#head { border-bottom: 2px solid var(--accent); padding-bottom: 0.9rem; margin-bottom: 1.4rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+#head .about { min-width: 0; }
+#head .logo { width: 6.5rem; height: auto; flex: none; }
+#head .brand { display: none; } /* shown on paper only */
+#head h1 { font-size: 1.7rem; line-height: 1.2; font-weight: 700; }
+#head .facts { color: var(--ink-soft); font-size: 0.92rem; margin-top: 0.35rem; }
+#head .personal { color: var(--warning); font-size: 0.92rem; font-weight: 600; margin-top: 0.2rem; }
+
+/* --- content --------------------------------------------------------------------- */
+
+#content { display: flex; flex-direction: column; gap: 1rem; }
+#content > p:first-child { font-size: 1.1rem; }
+
+h2 { font-size: 1.25rem; font-weight: 700; margin-top: 0.8rem; }
+h3 { font-size: 1.05rem; font-weight: 700; margin-top: 0.5rem; }
+ul, ol { padding-left: 1.4rem; }
+li + li { margin-top: 0.2rem; }
+
+.kpis { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.kpi { flex: 1 1 11rem; background: var(--paper-soft); border-radius: 8px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.kpi-label { color: var(--ink-soft); font-size: 0.9rem; }
+.kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums lining-nums; font-size: 0.95rem; }
+th, td { padding: 0.32rem 0.8rem 0.32rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-weight: 600; border-bottom: 1.5px solid var(--ink-soft); vertical-align: bottom; }
+.num { text-align: right; white-space: nowrap; }
+tr.total > *, tfoot td, tfoot th { font-weight: 700; border-top: 1.5px solid var(--ink-soft); border-bottom: 0; }
+
+/* The facts of a batch or a work card: label on the left, value on the right. */
+table.facts { width: auto; min-width: min(100%, 26rem); }
+table.facts th { font-weight: 400; color: var(--ink-soft); padding-right: 2rem; white-space: nowrap; }
+table.facts td { font-weight: 600; }
+
+/* One work card. On screen the cards follow each other with a rule between
+   them; on paper each starts a new sheet (print.css). */
+.page { display: flex; flex-direction: column; gap: 1rem; }
+.page + .page { border-top: 2px solid var(--accent); padding-top: 1.4rem; margin-top: 0.8rem; }
+.page > h2:first-child { margin-top: 0; }
+
+.chart { width: 100%; }
+.chart svg { display: block; max-width: 100%; height: auto; }
+.chart-failed { color: var(--ink-soft); font-style: italic; }
+
+.note { color: var(--ink-soft); font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 0.7rem; margin-top: 0.6rem; }
+
+@media (max-width: 40rem) {
+  body { padding: 1.2rem 1rem 1.6rem; }
+}

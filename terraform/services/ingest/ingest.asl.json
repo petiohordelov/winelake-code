@@ -1,0 +1,336 @@
+{
+  "Comment": "One night: validate -> archive -> transform -> merge (one per table, ten at a time) for the date of the export that arrived. Written in JSONata. Terraform fills in the function and topic ARNs (pipeline.tf).",
+  "QueryLanguage": "JSONata",
+  "StartAt": "GetDate",
+  "States": {
+    "GetDate": {
+      "Comment": "The scan result rule passes {\"key\": \"incoming/dt=<date>/export.zip\", \"version_id\", \"scan\": {\"status\", \"reasons\"}} (#120), a run started by hand passes {\"date\": \"<date>\"}. Every step gets {\"date\"}; the Lambdas check its format themselves. scan and version_id are null on a run by hand: validate then checks the tag itself.",
+      "Type": "Pass",
+      "Assign": {
+        "date": "{% $exists($states.input.date) ? $states.input.date : $substringBefore($substringAfter($states.input.key, 'dt='), '/') %}",
+        "scan": "{% $exists($states.input.scan) ? $states.input.scan : null %}",
+        "version_id": "{% $exists($states.input.version_id) ? $states.input.version_id : null %}",
+        "step": "",
+        "error": "",
+        "detail": "",
+        "changes": {},
+        "skipped": [],
+        "added": {},
+        "dropped": [],
+        "warnings": [],
+        "rows": 0,
+        "tablecount": 0,
+        "datewarnings": [],
+        "erased": 0
+      },
+      "Next": "Validate"
+    },
+    "Validate": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${validate_arn}",
+        "Payload": {
+          "date": "{% $date %}",
+          "scan": "{% $scan %}",
+          "version_id": "{% $version_id %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "Assign": {
+        "version_id": "{% $states.result.Payload.version_id ? $states.result.Payload.version_id : $version_id %}"
+      },
+      "Retry": [
+        {
+          "Comment": "Only Lambda's own short problems. Our errors (ArchiveError, TransformError, DecodeError, MergeError, ChecksError) fail the same way every time, so they go straight to the Catch.",
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "Comment": "The Cause (our own error message: table names, line numbers, counts) only for our own error types. Python's own exceptions can quote a value, so for them only the type.",
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "step": "validate",
+            "error": "{% $states.errorOutput.Error %}",
+            "detail": "{% $states.errorOutput.Error in ['ArchiveError', 'TransformError', 'DecodeError', 'MergeError', 'ChecksError'] ? $parse($states.errorOutput.Cause).errorMessage : '' %}"
+          },
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "IsValid"
+    },
+    "IsValid": {
+      "Comment": "validate does not raise on a bad export, it returns ok: false. Check the result, not only errors.",
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.ok = true %}",
+          "Next": "Archive"
+        },
+        {
+          "Condition": "{% $exists($states.input.superseded) and $states.input.superseded = true %}",
+          "Next": "Superseded"
+        }
+      ],
+      "Default": "ExportNotUsable"
+    },
+    "Superseded": {
+      "Comment": "The scanned version is no longer the current one: a newer upload of this date came in and has its own scan and its own run, so the last upload wins (#71, #120). Nothing loaded, no mail, and the run ends green so the failed-runs alarm stays quiet.",
+      "Type": "Succeed"
+    },
+    "ExportNotUsable": {
+      "Comment": "validate's failures name the table and give counts, never values.",
+      "Type": "Pass",
+      "Assign": {
+        "step": "validate",
+        "error": "ExportNotUsable",
+        "detail": "{% $join($states.input.failures, '; ') %}"
+      },
+      "Next": "NotifyFailure"
+    },
+    "Archive": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${archive_arn}",
+        "Payload": {
+          "date": "{% $date %}",
+          "version_id": "{% $version_id %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "Comment": "Only Lambda's own short problems. Our errors (ArchiveError, TransformError, DecodeError, MergeError, ChecksError) fail the same way every time, so they go straight to the Catch.",
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "Comment": "The Cause (our own error message: table names, line numbers, counts) only for our own error types. Python's own exceptions can quote a value, so for them only the type.",
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "step": "archive",
+            "error": "{% $states.errorOutput.Error %}",
+            "detail": "{% $states.errorOutput.Error in ['ArchiveError', 'TransformError', 'DecodeError', 'MergeError', 'ChecksError'] ? $parse($states.errorOutput.Cause).errorMessage : '' %}"
+          },
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "Transform"
+    },
+    "Transform": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${transform_arn}",
+        "Payload": {
+          "date": "{% $date %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "Comment": "Only Lambda's own short problems. Our errors (ArchiveError, TransformError, DecodeError, MergeError, ChecksError) fail the same way every time, so they go straight to the Catch.",
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "Comment": "The Cause (our own error message: table names, line numbers, counts) only for our own error types. Python's own exceptions can quote a value, so for them only the type.",
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "step": "transform",
+            "error": "{% $states.errorOutput.Error %}",
+            "detail": "{% $states.errorOutput.Error in ['ArchiveError', 'TransformError', 'DecodeError', 'MergeError', 'ChecksError'] ? $parse($states.errorOutput.Cause).errorMessage : '' %}"
+          },
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "Checks",
+      "Assign": {
+        "changes": "{% $states.result.Payload.changes %}",
+        "rows": "{% $states.result.Payload.rows %}",
+        "tablecount": "{% $count($keys($states.result.Payload.tables)) %}",
+        "erased": "{% $states.result.Payload.erased_rows %}"
+      }
+    },
+    "Checks": {
+      "Comment": "Data-quality checks on the whole night before anything reaches curated (issue #75). A hard failure raises ChecksError and stops the night; warnings go into the loaded mail. Its output is transform's, unchanged, so MergeTables still gets the table list.",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${checks_arn}",
+        "Payload": {
+          "date": "{% $date %}",
+          "tables": "{% $states.input.tables %}"
+        }
+      },
+      "Output": "{% $states.input %}",
+      "Assign": {
+        "warnings": "{% $append([], $states.result.Payload.warnings) %}",
+        "datewarnings": "{% $append([], $states.result.Payload.date_warnings) %}"
+      },
+      "Retry": [
+        {
+          "Comment": "Only Lambda's own short problems. Our errors (ArchiveError, TransformError, DecodeError, MergeError, ChecksError) fail the same way every time, so they go straight to the Catch.",
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "Comment": "The Cause (our own error message: table names, line numbers, counts) only for our own error types. Python's own exceptions can quote a value, so for them only the type.",
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "step": "checks",
+            "error": "{% $states.errorOutput.Error %}",
+            "detail": "{% $states.errorOutput.Error in ['ArchiveError', 'TransformError', 'DecodeError', 'MergeError', 'ChecksError'] ? $parse($states.errorOutput.Cause).errorMessage : '' %}"
+          },
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "MergeTables"
+    },
+    "MergeTables": {
+      "Comment": "Every table transform wrote tonight, one merge each, ten at a time (Athena's limit on DML at once). One table that fails stops the night; its rerun repairs it (merge undoes the night first).",
+      "Type": "Map",
+      "Items": "{% $append([], $keys($states.input.tables)) %}",
+      "ItemSelector": {
+        "date": "{% $date %}",
+        "table": "{% $states.context.Map.Item.Value %}"
+      },
+      "MaxConcurrency": 10,
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "Merge",
+        "States": {
+          "Merge": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Arguments": {
+              "FunctionName": "${merge_arn}",
+              "Payload": "{% $states.input %}"
+            },
+            "Output": "{% $states.result.Payload %}",
+            "Retry": [
+              {
+                "Comment": "Only Lambda's own short problems. Our errors (ArchiveError, TransformError, DecodeError, MergeError, ChecksError) fail the same way every time, so they go straight to the Catch.",
+                "ErrorEquals": [
+                  "Lambda.ServiceException",
+                  "Lambda.AWSLambdaException",
+                  "Lambda.SdkClientException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "End": true
+          }
+        }
+      },
+      "Assign": {
+        "skipped": "{% [$states.result[skipped = true].table] %}",
+        "added": "{% $merge([{}, $states.result.added_columns]) %}",
+        "dropped": "{% $append([], $states.result.dropped) %}",
+        "warnings": "{% $append($warnings, $map($append([], $states.result.unmarked), function($t) { $t & ': no merged_night, merged as a first night, see step f of docs/erase-a-person.md' })) %}"
+      },
+      "Output": {},
+      "Catch": [
+        {
+          "Comment": "The Cause (our own error message: table names, line numbers, counts) only for our own error types. Python's own exceptions can quote a value, so for them only the type.",
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Assign": {
+            "step": "merge",
+            "error": "{% $states.errorOutput.Error %}",
+            "detail": "{% $states.errorOutput.Error in ['ArchiveError', 'TransformError', 'DecodeError', 'MergeError', 'ChecksError'] ? $parse($states.errorOutput.Cause).errorMessage : '' %}"
+          },
+          "Next": "NotifyFailure"
+        }
+      ],
+      "Next": "NotifyLoaded"
+    },
+    "NotifyLoaded": {
+      "Comment": "One mail every night that loads (issue #75), also when nothing changed: a quiet good night and a night that never ran no longer look the same. Names and counts only. The subject counts only warnings that change from night to night; the date counts are in the body only (#89 review).",
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Arguments": {
+        "TopicArn": "${topic_arn}",
+        "Subject": "{% 'ingest-${environment} ' & $date & ' loaded' & ($count($warnings) > 0 ? ' with ' & $count($warnings) & ' warnings' : '') %}",
+        "Message": "{% 'ingest-${environment}: the night ' & $date & ' loaded.\\n\\nTables: ' & $tablecount & ', rows: ' & $rows & ', took ' & $string($round(($toMillis($now()) - $toMillis($states.context.Execution.StartTime)) / 1000)) & ' s.' & ($count($warnings) > 0 ? '\\n\\nWarnings (names and counts only):\\n' & $join($warnings, '\\n') : '\\n\\nNo warnings.') & ($count($datewarnings) > 0 ? '\\n\\nDates outside the range (the same typo years every night, not counted in the subject):\\n' & $join($datewarnings, '\\n') : '') & ($count($keys($changes)) > 0 ? '\\n\\nColumns or values the registry does not expect yet (update schemas/; a cast failure means the value is null in stage, the original is in raw):\\n' & $join($each($changes, function($v, $k) { $k & ': ' & $string($v) }), '\\n') : '') & ($count($keys($added)) > 0 ? '\\n\\nColumns added to curated: ' & $string($added) : '') & ($count($skipped) > 0 ? '\\n\\nSkipped, curated already has a newer night: ' & $join($skipped, ', ') : '') & ($count($dropped) > 0 ? '\\n\\nDropped, now registered (the old all-text copy in curated_pii): ' & $join($dropped, ', ') : '') & ($erased > 0 ? '\\n\\nErased (people on the erasure list, #148): ' & $erased & ' rows.' : '') & '\\n\\nRun: ' & $states.context.Execution.Name %}"
+      },
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Arguments": {
+        "TopicArn": "${topic_arn}",
+        "Subject": "{% 'ingest-${environment} ' & $date & ' failed at ' & $step %}",
+        "Message": "{% 'ingest-${environment}: the night ' & $date & ' stopped at ' & $step & '.\\nError: ' & $error & ($detail ? '\\nDetail: ' & $detail : '') & '\\nRun: ' & $states.context.Execution.Name & '\\nNothing after ' & $step & ' ran. Fix the export or the code, then rerun the date.' %}",
+        "MessageAttributes": {
+          "kind": {
+            "DataType": "String",
+            "StringValue": "failure"
+          }
+        }
+      },
+      "Comment": "kind = failure lets a subscription take only these mails, not the nightly loaded mail or the alarms (the ERP owners' subscription in services/notifications).",
+      "Next": "Failed"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Error": "{% $error %}",
+      "Cause": "{% 'stopped at ' & $step %}"
+    }
+  }
+}

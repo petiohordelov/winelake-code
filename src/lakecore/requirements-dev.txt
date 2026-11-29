@@ -1,0 +1,2 @@
+pytest
+pyyaml==6.0.3

@@ -1,0 +1,14 @@
+description: >
+  One row per grower settlement (grower, month, variety): kilograms, price per kilogram and amount, in the settlement's currency (BGN before 2026, EUR after) and in euro. Current rows only.
+columns:
+  - {name: settlement_id,    type: bigint}
+  - {name: grower_id,        type: bigint}
+  - {name: period_from,      type: date}
+  - {name: period_to,        type: date}
+  - {name: period_year,      type: bigint}
+  - {name: kg,               type: "decimal(18,3)"}
+  - {name: currency,         type: varchar}
+  - {name: price_per_kg,     type: "decimal(18,4)"}
+  - {name: price_per_kg_eur, type: "decimal(18,4)"}
+  - {name: amount,           type: "decimal(18,2)"}
+  - {name: amount_eur,       type: "decimal(18,2)"}

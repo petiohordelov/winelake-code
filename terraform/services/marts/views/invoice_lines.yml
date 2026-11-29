@@ -1,0 +1,23 @@
+description: >
+  One row per line of an invoice, credit note or debit note, with customer, product and variety. revenue_net_eur is summed as stored (credit notes are negative); sold_bottles counts invoices and returns. Current rows only.
+columns:
+  - {name: invoice_line_id,     type: bigint}
+  - {name: invoice_id,          type: bigint}
+  - {name: issue_date,          type: date}
+  - {name: issue_year,          type: bigint}
+  - {name: issue_month,         type: date}
+  - {name: document_type,       type: integer}
+  - {name: document_type_name,  type: varchar}
+  - {name: corrects_invoice_id, type: bigint}
+  - {name: customer_id,         type: bigint}
+  - {name: customer_name,       type: varchar}
+  - {name: country,             type: varchar}
+  - {name: product_id,          type: bigint}
+  - {name: product_name,        type: varchar}
+  - {name: variety_name,        type: varchar}
+  - {name: bottles,             type: integer}
+  - {name: is_return,           type: boolean}
+  - {name: sold_bottles,        type: integer}
+  - {name: currency,            type: varchar}
+  - {name: amount_net,          type: "decimal(18,2)"}
+  - {name: revenue_net_eur,     type: "decimal(18,2)"}

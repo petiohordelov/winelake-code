@@ -1,0 +1,40 @@
+# ERP users (потребители).
+# "password" is the user's password in PLAIN TEXT. It is listed under "dropped" with
+# strip_from_raw: archive removes it before the raw zone, so it is never stored in the
+# lake: not in raw, stage, curated or any log. Archive refuses to run if no column in
+# the registry is marked strip_from_raw, so this mark can't be lost by accident.
+source_table: USERS
+curated_table: erp_users
+description: >
+  People who log in to the ERP, with their login and full name (personal data,
+  curated_pii only). The password never reaches the lake.
+primary_key: [user_id]
+grain: one row per ERP user
+volume_hint: a handful of rows
+
+columns:
+  - source: ID
+    name: user_id
+    type: bigint
+  - source: login
+    name: login
+    type: string
+    transform: trim
+    pii: true
+    description: Login names are often built from the person's name.
+  - source: full_name
+    name: full_name
+    type: string
+    transform: trim
+    pii: true
+  - source: modified_at
+    name: modified_at
+    type: timestamp
+    format: "dd.MM.yyyy HH:mm:ss"
+
+dropped:
+  - source: password
+    strip_from_raw: true
+    reason: >
+      Plain-text password. Removed before the raw zone, so it is never stored in the
+      lake. Nobody needs it for analytics.

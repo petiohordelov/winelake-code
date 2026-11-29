@@ -1,0 +1,12 @@
+description: >
+  Traceability: one row per delivery in a wine batch, with the batch, the delivery's date, grower code and station, and the kilograms. Current rows only.
+columns:
+  - {name: batch_id,           type: bigint}
+  - {name: batch_no,           type: varchar}
+  - {name: batch_start_date,   type: date}
+  - {name: batch_variety_name, type: varchar}
+  - {name: delivery_id,        type: bigint}
+  - {name: delivery_date,      type: date}
+  - {name: grower_id,          type: bigint}
+  - {name: station_name,       type: varchar}
+  - {name: kg,                 type: "decimal(18,3)"}

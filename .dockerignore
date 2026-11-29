@@ -1,0 +1,19 @@
+# The DuckDB image is built from the repository root. Send only what the
+# Dockerfile copies; never .venv, sample data or .git.
+*
+!images/duckdb/requirements.txt
+!src/lakecore/
+!src/transform/
+!src/merge/
+!src/checks/
+!schemas/*.yml
+!schemas/erasure/*.yml
+src/lakecore/test_*.py
+src/transform/test_*.py
+src/transform/conftest.py
+src/merge/test_*.py
+src/merge/conftest.py
+src/checks/test_*.py
+src/checks/conftest.py
+src/*/requirements-dev.txt
+**/__pycache__

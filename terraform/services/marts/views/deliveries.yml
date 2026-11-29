@@ -1,0 +1,15 @@
+description: >
+  One row per grape delivery: grower code, station and variety by name, kilograms, sugar (°Brix) and acidity. Current rows only.
+columns:
+  - {name: delivery_id,     type: bigint}
+  - {name: delivery_date,   type: date}
+  - {name: delivery_year,   type: bigint}
+  - {name: grower_id,       type: bigint}
+  - {name: station_id,      type: bigint}
+  - {name: station_name,    type: varchar}
+  - {name: variety_id,      type: bigint}
+  - {name: variety_name,    type: varchar}
+  - {name: colour,          type: varchar}
+  - {name: kg,              type: "decimal(18,3)"}
+  - {name: sugar_brix,      type: "decimal(5,1)"}
+  - {name: acidity_g_per_l, type: "decimal(5,1)"}

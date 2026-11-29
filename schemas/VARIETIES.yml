@@ -1,0 +1,23 @@
+# Grape varieties (сортове грозде). A lookup.
+source_table: VARIETIES
+curated_table: varieties
+description: >
+  The grape varieties the winery buys and makes wine from. deliveries.variety_id,
+  wine_batches.variety_id and products.variety_id point here.
+primary_key: [variety_id]
+grain: one row per grape variety
+volume_hint: a handful of rows, practically never changes
+
+columns:
+  - source: ID
+    name: variety_id
+    type: bigint
+  - source: name
+    name: variety_name
+    type: string
+    transform: trim
+  - source: colour
+    name: colour
+    type: string
+    transform: trim
+    description: червено (red) or бяло (white).

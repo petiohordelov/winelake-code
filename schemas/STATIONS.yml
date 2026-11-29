@@ -1,0 +1,22 @@
+# Receiving stations (приемни пунктове). A lookup.
+source_table: STATIONS
+curated_table: stations
+description: >
+  The places where growers bring their grapes. Every grower belongs to one;
+  every delivery is taken in at one.
+primary_key: [station_id]
+grain: one row per receiving station
+volume_hint: a handful of rows
+
+columns:
+  - source: ID
+    name: station_id
+    type: bigint
+  - source: name
+    name: station_name
+    type: string
+    transform: trim
+  - source: village
+    name: village
+    type: string
+    transform: trim

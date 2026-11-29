@@ -1,0 +1,31 @@
+# Wine batches (партиди вино): one tank of one variety, started in a harvest week.
+source_table: WINE_BATCHES
+curated_table: wine_batches
+description: >
+  A batch of wine: one variety, started on a day of the harvest, with the litres
+  of must it began with. Which deliveries went into it is in batch_inputs.
+primary_key: [batch_id]
+grain: one row per wine batch
+volume_hint: tens of rows per harvest
+
+columns:
+  - source: ID
+    name: batch_id
+    type: bigint
+  - source: batch_no
+    name: batch_no
+    type: string
+    transform: trim
+    description: The batch number on the tank and the label, W-<year>-<nnn>.
+  - source: variety_id
+    name: variety_id
+    type: bigint
+    foreign_key: VARIETIES.ID
+    foreign_key_min_match: 100
+  - source: start_date
+    name: start_date
+    type: date
+    format: "dd.MM.yyyy"
+  - source: litres
+    name: litres
+    type: decimal(18,1)

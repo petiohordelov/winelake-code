@@ -1,0 +1,5 @@
+pytest
+# the fake lake of test_fixed_reports.py: the fixed reports' SQL runs on it
+duckdb
+# zoneinfo needs it where the system has no time zone database (Windows)
+tzdata

@@ -1,0 +1,50 @@
+# Grape deliveries (изкупено грозде): one grower, one variety, one day.
+source_table: DELIVERIES
+curated_table: deliveries
+description: >
+  What a grower brought to a receiving station on a day: the variety, the kilograms,
+  and the two numbers the station measures on the spot, sugar (°Brix) and acidity
+  (g/l). Only during the harvest (late August to October).
+primary_key: [delivery_id]
+grain: one row per delivery
+volume_hint: hundreds of rows per harvest
+
+columns:
+  - source: ID
+    name: delivery_id
+    type: bigint
+  - source: delivery_date
+    name: delivery_date
+    type: date
+    format: "dd.MM.yyyy"
+  - source: grower_id
+    name: grower_id
+    type: bigint
+    foreign_key: GROWERS.ID
+    foreign_key_min_match: 99    # percent; an erased grower is -1 and still counts as found
+  - source: station_id
+    name: station_id
+    type: bigint
+    foreign_key: STATIONS.ID
+    foreign_key_min_match: 100
+  - source: variety_id
+    name: variety_id
+    type: bigint
+    foreign_key: VARIETIES.ID
+    foreign_key_min_match: 100
+  - source: kg
+    name: kg
+    type: decimal(18,3)
+    description: Kilograms of grapes, as weighed at the station.
+  - source: sugar_brix
+    name: sugar_brix
+    type: decimal(5,1)
+    description: Sugar in degrees Brix (°Bx), measured at the station.
+  - source: acidity
+    name: acidity_g_per_l
+    type: decimal(5,1)
+    description: Titratable acidity in grams per litre.
+  - source: created_at
+    name: created_at
+    type: timestamp
+    format: "dd.MM.yyyy HH:mm:ss"

@@ -1,0 +1,17 @@
+# Everything that goes into the DuckDB image, relative to the repository root.
+# The image tag is a hash of these files. image_tag.py (CI) and Terraform
+# (terraform/services/images) both read this list and hash it the same way,
+# so a plan anywhere finds the image built from the code it sees.
+# Files named test_*.py and conftest.py are left out: they are not copied
+# into the image.
+# When a new handler package joins the image, add it here and in the
+# Dockerfile (and .dockerignore) in the same pull request.
+images/duckdb/Dockerfile
+images/duckdb/requirements.txt
+.dockerignore
+src/lakecore/*.py
+src/transform/*.py
+src/merge/*.py
+src/checks/*.py
+schemas/*.yml
+schemas/erasure/*.yml

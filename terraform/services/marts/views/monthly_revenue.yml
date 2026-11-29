@@ -1,0 +1,14 @@
+description: >
+  Revenue per month and customer in euro (net of VAT), with the number of invoices, credit and debit notes, the bottles sold and the returns already in it.
+columns:
+  - {name: issue_month,     type: date}
+  - {name: issue_year,      type: bigint}
+  - {name: customer_id,     type: bigint}
+  - {name: customer_name,   type: varchar}
+  - {name: country,         type: varchar}
+  - {name: invoices,        type: bigint}
+  - {name: credit_notes,    type: bigint}
+  - {name: debit_notes,     type: bigint}
+  - {name: sold_bottles,    type: bigint}
+  - {name: revenue_net_eur, type: "decimal(18,2)"}
+  - {name: returns_net_eur, type: "decimal(18,2)"}

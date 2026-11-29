@@ -1,0 +1,50 @@
+# Grower settlements (ведомости): what the winery owes a grower for a month.
+source_table: SETTLEMENTS
+curated_table: settlements
+description: >
+  One settlement per grower, month and variety, raised about ten days after the
+  month ends: the kilograms, the price per kilogram and the amount. kg x
+  price_per_kg = amount on every row. Amounts in BGN before 2026-01-01 and EUR
+  from then on, by period_from.
+primary_key: [settlement_id]
+grain: one row per grower, month and variety
+volume_hint: hundreds of rows per harvest
+
+columns:
+  - source: ID
+    name: settlement_id
+    type: bigint
+  - source: grower_id
+    name: grower_id
+    type: bigint
+    foreign_key: GROWERS.ID
+    foreign_key_min_match: 99    # percent; an erased grower is -1 and still counts as found
+  - source: period_from
+    name: period_from
+    type: date
+    format: "dd.MM.yyyy"
+  - source: period_to
+    name: period_to
+    type: date
+    format: "dd.MM.yyyy"
+  - source: kg
+    name: kg
+    type: decimal(18,3)
+  - source: price_per_kg
+    name: price_per_kg
+    type: decimal(18,4)
+    currency: document
+  - source: amount
+    name: amount
+    type: decimal(18,2)
+    currency: document
+  - source: created_at
+    name: created_at
+    type: date
+    format: "dd.MM.yyyy"
+
+currency_rules:
+  determined_by: SETTLEMENTS.period_from
+  before: {date: "2026-01-01", currency: BGN}
+  on_or_after: {date: "2026-01-01", currency: EUR}
+  fixed_rate_bgn_per_eur: 1.95583

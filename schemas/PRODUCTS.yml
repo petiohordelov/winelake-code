@@ -1,0 +1,25 @@
+# Products (продукти): the wines the winery sells, per bottle size.
+source_table: PRODUCTS
+curated_table: products
+description: >
+  One bottled wine in one bottle size. invoice_lines.product_id points here.
+primary_key: [product_id]
+grain: one row per product
+volume_hint: a handful of rows
+
+columns:
+  - source: ID
+    name: product_id
+    type: bigint
+  - source: name
+    name: product_name
+    type: string
+    transform: trim
+  - source: variety_id
+    name: variety_id
+    type: bigint
+    foreign_key: VARIETIES.ID
+    foreign_key_min_match: 100
+  - source: bottle_litres
+    name: bottle_litres
+    type: decimal(5,2)

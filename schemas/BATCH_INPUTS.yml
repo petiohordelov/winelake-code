@@ -1,0 +1,29 @@
+# Batch inputs (вложено грозде): which delivery went into which batch. The
+# traceability chain: bottle -> batch -> deliveries -> growers.
+source_table: BATCH_INPUTS
+curated_table: batch_inputs
+description: >
+  One row per delivery put into a wine batch, with its kilograms. Follow it from a
+  batch back to the deliveries and their growers, or from a grower forward to the
+  batches.
+primary_key: [batch_input_id]
+grain: one row per delivery in a batch
+volume_hint: one row per delivery
+
+columns:
+  - source: ID
+    name: batch_input_id
+    type: bigint
+  - source: batch_id
+    name: batch_id
+    type: bigint
+    foreign_key: WINE_BATCHES.ID
+    foreign_key_min_match: 100
+  - source: delivery_id
+    name: delivery_id
+    type: bigint
+    foreign_key: DELIVERIES.ID
+    foreign_key_min_match: 99
+  - source: kg
+    name: kg
+    type: decimal(18,3)

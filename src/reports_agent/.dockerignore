@@ -1,0 +1,9 @@
+# The build context is this directory. Send only what the Dockerfile copies.
+*
+!requirements.txt
+!*.py
+!prompt.bg.md
+!knowledge/
+test_*.py
+conftest.py
+**/__pycache__

@@ -1,0 +1,42 @@
+# Grape growers (лозари). People: their name, phone and bank account are
+# personal data and go to curated_pii, never to the curated table.
+source_table: GROWERS
+curated_table: growers
+description: >
+  The people the winery buys grapes from. Everywhere else they appear only as
+  grower_id, a code. Their name, phone and IBAN are personal data (pii): they
+  live in curated_pii.growers, which the reports bot cannot read. An erased
+  grower (right to be forgotten) is removed here and becomes -1 everywhere
+  else (schemas/erasure/columns.yml).
+primary_key: [grower_id]
+grain: one row per grower
+volume_hint: tens of rows, a few new ones each harvest
+
+columns:
+  - source: ID
+    name: grower_id
+    type: bigint
+  - source: name
+    name: grower_name
+    type: string
+    transform: trim
+    pii: true
+  - source: phone
+    name: phone
+    type: string
+    transform: trim
+    pii: true
+  - source: iban
+    name: iban
+    type: string
+    transform: trim
+    pii: true
+  - source: station_id
+    name: station_id
+    type: bigint
+    foreign_key: STATIONS.ID
+    foreign_key_min_match: 100   # percent: every grower has a station
+  - source: created_at
+    name: created_at
+    type: date
+    format: "dd.MM.yyyy"

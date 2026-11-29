@@ -1,0 +1,101 @@
+# winelake in the Yotovi dev account (terraform/envs/yotovi-dev).
+# Pull request into main: plan with the read-only role. Push to main: build
+# the two images if they are new, then apply with the deploy role. No access
+# keys: GitHub's OIDC token is swapped for the role
+# (terraform/bootstrap/dev/winelake.tf in the partner company's data-lake repository).
+name: yotovi-dev
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: eu-central-1
+  ACCOUNT: "000000000000"
+  TF_DIR: terraform/envs/yotovi-dev
+  TF_IN_AUTOMATION: "1"
+  TF_VAR_reports_user_passwords: ${{ secrets.REPORTS_USER_PASSWORDS }}
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT }}:role/github-actions/winelake-plan
+          aws-region: ${{ env.AWS_REGION }}
+      - run: terraform -chdir=$TF_DIR fmt -check -recursive ../..
+      - run: terraform -chdir=$TF_DIR init -input=false
+      - run: terraform -chdir=$TF_DIR validate
+      # The plan role may not write the lock file.
+      - run: terraform -chdir=$TF_DIR plan -input=false -lock=false -no-color
+
+  apply:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    concurrency: winelake-yotovi-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.16.3
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.ACCOUNT }}:role/github-actions/winelake-deploy
+          aws-region: ${{ env.AWS_REGION }}
+      - run: terraform -chdir=$TF_DIR init -input=false
+
+      # The image repositories first: the Lambdas and the agent runtime need
+      # their images to exist before they are created.
+      - name: Image repositories
+        run: >
+          terraform -chdir=$TF_DIR apply -auto-approve -input=false
+          -target=module.images.aws_ecr_repository.duckdb
+          -target=module.reports.aws_ecr_repository.agent
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # The tag is a hash of the files that go into the image, the same one
+      # Terraform computes, so a tag already in ECR is never built again.
+      - name: Build and push the images
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          push() {
+            local repo=$1 tag=$2 platform=$3 dockerfile=$4 context=$5
+            if aws ecr describe-images --repository-name "$repo" --image-ids imageTag="$tag" >/dev/null 2>&1; then
+              echo "$repo:$tag is already in ECR"
+              return
+            fi
+            docker buildx build --platform "$platform" --provenance=false \
+              -f "$dockerfile" -t "$REGISTRY/$repo:$tag" --push "$context"
+          }
+          push winelake-duckdb-yotovi "$(python3 images/duckdb/image_tag.py)" \
+            linux/amd64 images/duckdb/Dockerfile .
+          push winelake-reports-agent-yotovi "$(python3 images/duckdb/image_tag.py src/reports_agent/image-inputs.txt)" \
+            linux/arm64 src/reports_agent/Dockerfile src/reports_agent
+
+      - name: Apply
+        run: terraform -chdir=$TF_DIR apply -auto-approve -input=false
+
+      - name: The page
+        run: |
+          echo "Reports page: $(terraform -chdir=$TF_DIR output -raw reports_url)" >> "$GITHUB_STEP_SUMMARY"

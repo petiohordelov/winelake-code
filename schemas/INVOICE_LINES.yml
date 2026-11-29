@@ -1,0 +1,43 @@
+# Invoice lines (редове на фактури): bottles of one product on one document.
+source_table: INVOICE_LINES
+curated_table: invoice_lines
+description: >
+  One row per product on an invoice, credit note or debit note, net of VAT. A return
+  is a credit-note line with a negative number of bottles. Revenue is summed from
+  here, as stored. Amounts in the invoice's currency (BGN before 2026, EUR after).
+primary_key: [invoice_line_id]
+grain: one row per product on a document
+volume_hint: a few lines per invoice
+
+columns:
+  - source: ID
+    name: invoice_line_id
+    type: bigint
+  - source: invoice_id
+    name: invoice_id
+    type: bigint
+    foreign_key: INVOICES.ID
+    foreign_key_min_match: 100
+  - source: product_id
+    name: product_id
+    type: bigint
+    foreign_key: PRODUCTS.ID
+    foreign_key_min_match: 100
+  - source: bottles
+    name: bottles
+    type: int
+    description: Bottles; negative on a return. 0 on a debit note (a charge, no goods).
+  - source: unit_price
+    name: unit_price
+    type: decimal(18,4)
+    currency: document
+  - source: amount_net
+    name: amount_net
+    type: decimal(18,2)
+    currency: document
+
+currency_rules:
+  determined_by: INVOICES.issue_date
+  before: {date: "2026-01-01", currency: BGN}
+  on_or_after: {date: "2026-01-01", currency: EUR}
+  fixed_rate_bgn_per_eur: 1.95583

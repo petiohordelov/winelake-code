@@ -1,0 +1,8 @@
+# Right to be forgotten: where a grower's code sits, per table. When a grower
+# is erased, their row in GROWERS (and curated_pii.growers) is removed, and
+# every code column below becomes -1, every night from then on.
+target: GROWERS.ID
+tables:
+  GROWERS: {drop_rows_by: ID}
+  DELIVERIES: {code_columns: [grower_id]}
+  SETTLEMENTS: {code_columns: [grower_id]}

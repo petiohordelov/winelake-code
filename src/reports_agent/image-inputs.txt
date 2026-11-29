@@ -1,0 +1,13 @@
+# Everything that goes into the agent image, relative to the repository root.
+# The image tag is a hash of these files, the same way as the DuckDB image:
+# images/duckdb/image_tag.py (CI) and Terraform
+# (terraform/services/reports/agent.tf) both read this list, so a plan
+# anywhere finds the image built from the code it sees.
+# Files named test_*.py and conftest.py are left out: they are not copied
+# into the image.
+src/reports_agent/Dockerfile
+src/reports_agent/.dockerignore
+src/reports_agent/requirements.txt
+src/reports_agent/*.py
+src/reports_agent/prompt.bg.md
+src/reports_agent/knowledge/*.md

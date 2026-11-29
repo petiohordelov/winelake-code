@@ -1,0 +1,3 @@
+# Copy to terraform-local.auto.tfvars (gitignored) for local runs.
+# Bootstrap needs administrator access to the account.
+aws_profile = "winelake-dev"

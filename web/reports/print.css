@@ -1,0 +1,42 @@
+/* A report on paper: A4 portrait, with the header (заглавие, „данни към …“,
+   кой я е изготвил) on the first page and the page number at the bottom of
+   every page. Loaded into the report frame for print only (report.mjs); „Печат / PDF“ prints
+   the frame, so the page around it never reaches the paper. */
+
+@page {
+  size: A4 portrait;
+  margin: 16mm 15mm 18mm;
+
+  @bottom-left {
+    content: "Winelake Справки";
+    font-family: "Sofia Sans", sans-serif;
+    font-size: 9pt;
+    color: #55615e;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-family: "Sofia Sans", sans-serif;
+    font-size: 9pt;
+    color: #55615e;
+  }
+}
+
+html { font-size: 10.5pt; }
+
+body { padding: 0; overflow: visible; }
+
+#head { margin-bottom: 6mm; }
+#head .brand { display: block; font-size: 9pt; font-weight: 600; color: var(--accent); margin-bottom: 2mm; }
+#head h1 { font-size: 18pt; }
+#head .logo { width: 26mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* A work card per sheet: every card after the first starts a new page. */
+.page + .page { break-before: page; border-top: 0; padding-top: 0; margin-top: 0; }
+
+/* Keep together what reads together. */
+h2, h3 { break-after: avoid; }
+tr, .kpi, .chart, .note { break-inside: avoid; }
+thead { display: table-header-group; } /* the column titles again on every page */
+
+.kpi, thead th, tr.total > * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

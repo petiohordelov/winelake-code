@@ -1,0 +1,7 @@
+# Installed into the DuckDB image with `pip install --require-hashes`.
+# Exact versions, and the sha256 of the Linux x86_64 / Python 3.14 wheel, so
+# dev and prod install the same bytes. How to update: README.md.
+duckdb==1.5.6 \
+    --hash=sha256:19c5e485e59613b8878d1670bcaa7a010f53c5a4da5ae8e08863e5e529ca6182
+pyyaml==6.0.3 \
+    --hash=sha256:c458b6d084f9b935061bc36216e8a69a7e293a2f1e68bf956dcd9e6cbcd143f5

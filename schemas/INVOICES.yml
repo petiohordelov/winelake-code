@@ -1,0 +1,59 @@
+# Invoices (фактури), credit notes and debit notes.
+source_table: INVOICES
+curated_table: invoices
+description: >
+  One row per invoice (document_type 0), credit note (1) or debit note (2). Every
+  amount is stored with its sign: credit notes are NEGATIVE. Revenue is the sum of
+  all documents as stored; never flip a sign by document_type. Credit and debit
+  notes point to the invoice they correct. Amounts in BGN before 2026-01-01 and
+  EUR from then on, by issue_date.
+primary_key: [invoice_id]
+grain: one row per document
+volume_hint: a few invoices a week
+
+columns:
+  - source: ID
+    name: invoice_id
+    type: bigint
+  - source: issue_date
+    name: issue_date
+    type: date
+    format: "dd.MM.yyyy"
+  - source: customer_id
+    name: customer_id
+    type: bigint
+    foreign_key: CUSTOMERS.ID
+    foreign_key_min_match: 100
+  - source: document_type
+    name: document_type
+    type: int
+    description: 0 invoice, 1 credit note, 2 debit note.
+  - source: corrects_invoice_id
+    name: corrects_invoice_id
+    type: bigint
+    foreign_key: INVOICES.ID
+    foreign_key_min_match: 100
+    zero_means_none: true        # 0 = an invoice, it corrects nothing
+    description: The invoice a credit or debit note corrects; 0 on an invoice.
+  - source: vat_percent
+    name: vat_percent
+    type: decimal(5,2)
+    description: 20 for domestic customers, 0 for EU and export sales.
+  - source: total_net
+    name: total_net
+    type: decimal(18,2)
+    currency: document
+  - source: total_gross
+    name: total_gross
+    type: decimal(18,2)
+    currency: document
+  - source: created_at
+    name: created_at
+    type: timestamp
+    format: "dd.MM.yyyy HH:mm:ss"
+
+currency_rules:
+  determined_by: INVOICES.issue_date
+  before: {date: "2026-01-01", currency: BGN}
+  on_or_after: {date: "2026-01-01", currency: EUR}
+  fixed_rate_bgn_per_eur: 1.95583

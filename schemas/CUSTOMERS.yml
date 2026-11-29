@@ -1,0 +1,27 @@
+# Customers (клиенти): shops, restaurants, importers. Companies, not people.
+source_table: CUSTOMERS
+curated_table: customers
+description: >
+  Who the winery sells to. All are companies, so the name is not personal data.
+  country is BG for domestic customers; the others are bought without VAT.
+primary_key: [customer_id]
+grain: one row per customer
+volume_hint: tens of rows
+
+columns:
+  - source: ID
+    name: customer_id
+    type: bigint
+  - source: name
+    name: customer_name
+    type: string
+    transform: trim
+  - source: city
+    name: city
+    type: string
+    transform: trim
+  - source: country
+    name: country
+    type: string
+    transform: trim
+    description: ISO country code (BG, DE, FR, GB ...).

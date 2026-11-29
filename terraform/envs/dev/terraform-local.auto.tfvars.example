@@ -1,0 +1,3 @@
+# Copy to terraform-local.auto.tfvars (gitignored) for local runs.
+# Anything you put there overrides terraform.tfvars on your machine only.
+aws_profile = "winelake-dev"
