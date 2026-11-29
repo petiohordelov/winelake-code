@@ -64,7 +64,7 @@ export.zip ──▶ landing ──▶ GuardDuty ──▶ Step Functions: valid
 | `web/reports` | страницата на бота | на адреса горе; локално `python3 tools/reports_web/serve.py --mock` |
 | `tools/sample_data` | генератор на синтетични данни | `python tools/sample_data/generate_wine_data.py` |
 | `tools/local_bot` | ботът от терминала, за разработка | `python tools/local_bot/ask.py` |
-| `docs/` | диаграмите на архитектурата, `reports-setup.md` | четат се директно |
+| `docs/` | диаграмите на архитектурата, `reports-setup.md`; в `docs/contest/` са документацията, презентацията и брошурата за турнира | четат се директно |
 
 Terraform се пуска в средата (`envs/dev`). Тя вика услугите, услугите викат модулите. Всичко, което се различава между средите, е в `terraform.tfvars`; в услугите и модулите няма нищо твърдо за конкретна среда.
 
