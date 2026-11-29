@@ -126,7 +126,7 @@ resource "aws_athena_workgroup" "pipeline" {
 # block in envs/<env>/main.tf.
 resource "aws_athena_workgroup" "primary" {
   # Off where another stack in the account already owns "primary" (winelake
-  # next to the Yotovi lake).
+  # next to another data lake).
   count = var.manage_primary_workgroup ? 1 : 0
 
   name = "primary"

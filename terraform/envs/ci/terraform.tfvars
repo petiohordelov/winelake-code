@@ -1,7 +1,7 @@
-environment   = "yotovi"
+environment   = "ci"
 bucket_prefix = "winelake"
 
-# Next to the Yotovi lake in the same account: everything starts with winelake
+# Next to another data lake in the same account: everything starts with winelake
 # (the fence in winelake's deploy role, terraform/bootstrap/dev/winelake.tf).
 name_prefix          = "winelake-"
 db_prefix            = "winelake_"
@@ -20,7 +20,7 @@ access_log_expiration_days                 = 365
 tags = {
   ManagedBy  = "terraform"
   Repository = "petiohordelov/winelake"
-  Stack      = "winelake-yotovi-dev"
+  Stack      = "winelake-ci"
   # winelake's deploy role may change keys, user pools, distributions and
   # runtimes only with this tag.
   Project = "winelake"
@@ -81,11 +81,11 @@ reports_retention_days = 365
 # metadata URL stays empty until the Identity Center SAML app is made by hand.
 # localhost is allowed for running the page from a laptop
 # (tools/reports_web/serve.py) against the real agent.
-reports_domain_prefix          = "winelake-reports-yotovi"
+reports_domain_prefix          = "winelake-reports-ci"
 reports_saml_metadata_url      = ""
 reports_callback_urls          = ["http://localhost:8765/callback"]
 reports_logout_urls            = ["http://localhost:8765/"]
-reports_web_bucket_name        = "winelake-yotovi-reports-web-000000000000"
+reports_web_bucket_name        = "winelake-ci-reports-web-000000000000"
 reports_log_retention_days     = 30
 reports_model_id               = "eu.anthropic.claude-sonnet-4-6"
 reports_agent_images_to_keep   = 3

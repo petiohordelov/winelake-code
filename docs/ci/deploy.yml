@@ -1,9 +1,9 @@
-# winelake in the Yotovi dev account (terraform/envs/yotovi-dev).
+# winelake in a shared AWS account (terraform/envs/ci).
 # Pull request into main: plan with the read-only role. Push to main: build
 # the two images if they are new, then apply with the deploy role. No access
 # keys: GitHub's OIDC token is swapped for the role
 # (terraform/bootstrap/dev/winelake.tf in the partner company's data-lake repository).
-name: yotovi-dev
+name: deploy
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ permissions:
 env:
   AWS_REGION: eu-central-1
   ACCOUNT: "000000000000"
-  TF_DIR: terraform/envs/yotovi-dev
+  TF_DIR: terraform/envs/ci
   TF_IN_AUTOMATION: "1"
   TF_VAR_reports_user_passwords: ${{ secrets.REPORTS_USER_PASSWORDS }}
 
@@ -46,7 +46,7 @@ jobs:
   apply:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
-    concurrency: winelake-yotovi-dev
+    concurrency: winelake-ci
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -88,9 +88,9 @@ jobs:
             docker buildx build --platform "$platform" --provenance=false \
               -f "$dockerfile" -t "$REGISTRY/$repo:$tag" --push "$context"
           }
-          push winelake-duckdb-yotovi "$(python3 images/duckdb/image_tag.py)" \
+          push winelake-duckdb-ci "$(python3 images/duckdb/image_tag.py)" \
             linux/amd64 images/duckdb/Dockerfile .
-          push winelake-reports-agent-yotovi "$(python3 images/duckdb/image_tag.py src/reports_agent/image-inputs.txt)" \
+          push winelake-reports-agent-ci "$(python3 images/duckdb/image_tag.py src/reports_agent/image-inputs.txt)" \
             linux/arm64 src/reports_agent/Dockerfile src/reports_agent
 
       - name: Apply

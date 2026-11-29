@@ -231,7 +231,7 @@ variable "cognito_user_passwords" {
 }
 
 variable "guarded_bucket_prefix" {
-  description = "Prefix of the buckets whose objects CI may not read (the guardrails of the account's CI roles). The page's bucket must not have it. winelake- in winelake's own account; yotovi-lake- next to the Yotovi lake."
+  description = "Prefix of the buckets whose objects CI may not read (the guardrails of the account's CI roles). The page's bucket must not have it. winelake- in winelake's own account; the other lake's prefix next to it."
   type        = string
   default     = "winelake-"
 }

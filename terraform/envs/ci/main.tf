@@ -1,5 +1,5 @@
-# winelake as a separate project in the Yotovi dev account (000000000000),
-# next to the Yotovi lake. Deployed only by CI (winelake-deploy role). Every
+# winelake as a separate project in a shared AWS account (000000000000),
+# next to another data lake. Deployed only by CI (winelake-deploy role). Every
 # name that must be unique in the account starts with winelake: name_prefix
 # (Lambdas, roles, workgroups, alarms), db_prefix (Glue databases),
 # bucket_prefix and environment (buckets, keys, topics). No raw backup in

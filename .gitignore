@@ -65,6 +65,6 @@ terraform.tfvars
 .pytest_cache/
 *.pyc
 _to_delete/
-# The Yotovi dev environment is applied only by CI, so its values are in git
+# The ci environment is applied only by CI, so its values are in git
 # (nothing secret: the jury passwords come from a GitHub secret).
-!terraform/envs/yotovi-dev/terraform.tfvars
+!terraform/envs/ci/terraform.tfvars
