@@ -89,11 +89,11 @@ class Lake:
         if "curated_pii" in sql and aws.role != PII_ROLE:
             raise QueryFailed("Insufficient permissions to execute the query.")
         select_list = sql.split("FROM")[0]
-        if "contractor_name" in select_list:
-            return QueryResult(["contractor_id", "contractor_name"],
+        if "grower_name" in select_list:
+            return QueryResult(["grower_id", "grower_name"],
                                [[code, name] for code, name in PEOPLE.items() if str(code) in sql], False, 100)
         if "curated_pii" in sql:
-            return QueryResult(["contractor_id", "contractor_type", "city"], [[7001, 3, "с. Тополчане"]], False, 100)
+            return QueryResult(["grower_id", "station_id"], [[7001, 3]], False, 100)
         return QueryResult(["contractor_id", "litres"], [[7001, 1250], [7002, 980]], False, 100)
 
 
@@ -250,7 +250,7 @@ def test_model_request_contains_no_names(capsys):
     # The model's own query on personal data never reached Athena, confirmed or not.
     refused = [text for text, status in tool_results(bedrock) if status == "error"]
     assert len(refused) == 1 and "curated_pii" in refused[0]
-    by_model = [q for q in lake.queries if "contractor_name" not in q["sql"].split("FROM")[0] and "LIKE" not in q["sql"]]
+    by_model = [q for q in lake.queries if "grower_name" not in q["sql"].split("FROM")[0] and "LIKE" not in q["sql"]]
     assert by_model and {q["role"] for q in by_model} == {GENERAL_ROLE}
 
     # Nothing the model was sent, in any call, holds a name from the data ...

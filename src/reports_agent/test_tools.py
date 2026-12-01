@@ -109,15 +109,15 @@ def test_name_codes_are_whole_numbers_only():
 
 
 def test_person_names_reads_them_as_the_personal_data_role():
-    people = QueryResult(["contractor_id", "contractor_name"], [[7, " Иван Примеров "], [12, None], [13, " "]], False, 5)
+    people = QueryResult(["grower_id", "grower_name"], [[7, " Иван Примеров "], [12, None], [13, " "]], False, 5)
     toolbox, _, _, queries, sts, _ = make(access=Access(general=True, personal_data=True), result=people)
     names = tools.person_names([7, 12, 13], aws={"aws_session_token": ROLES[PERSONAL_DATA]},
                                run_query=toolbox._run_query, workgroup="reports-pii")
     assert names == {"7": "Иван Примеров"}  # no name, no entry: the page shows the code
     assert queries == [{
         "role": ROLES[PERSONAL_DATA], "workgroup": "reports-pii", "max_rows": 3,
-        "sql": "SELECT contractor_id, contractor_name FROM curated_pii.contractors "
-               "WHERE is_current AND contractor_id IN (7, 12, 13)",
+        "sql": "SELECT grower_id, grower_name FROM curated_pii.growers "
+               "WHERE is_current AND grower_id IN (7, 12, 13)",
     }]
 
 
@@ -206,15 +206,15 @@ def test_find_person_needs_confirmed_access():
 
 
 def test_find_person_returns_codes_never_names():
-    found = QueryResult(["contractor_id", "contractor_type", "city"], [[1234, 3, "с. Тополчане"]], False, 5)
+    found = QueryResult(["grower_id", "station_id"], [[1234, 3]], False, 5)
     toolbox, _, _, queries, _, _ = make(access=Access(general=True, personal_data=True), confirmed=True, result=found)
     result = toolbox.execute("find_person", {"text": "Иван Петров"})
 
-    assert json.loads(result.text) == {"contractors": [{"contractor_id": 1234, "contractor_type": 3, "city": "с. Тополчане"}]}
+    assert json.loads(result.text) == {"contractors": [{"contractor_id": 1234, "station_id": 3}]}
     assert queries[0]["role"] == ROLES[PERSONAL_DATA] and queries[0]["workgroup"] == "reports-pii"
     # The name column is searched, never selected.
     select_list = queries[0]["sql"].split("FROM")[0]
-    assert "contractor_name" not in select_list
+    assert "grower_name" not in select_list
     assert "like '%иван петров%'" in queries[0]["sql"].lower()
 
 

@@ -318,19 +318,21 @@ class Tools:
         # The text goes into a string literal: quotes doubled, LIKE wildcards
         # escaped. check_sql still sees one SELECT on allowed databases.
         literal = text.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_").replace("'", "''")
+        # The people in winelake are the growers (лозари): their names are in
+        # curated_pii.growers, the code and the station in curated.growers.
         sql = (
-            "SELECT p.contractor_id, c.contractor_type, c.city "
-            "FROM curated_pii.contractors p "
-            "LEFT JOIN curated.contractors c ON c.contractor_id = p.contractor_id AND c.is_current "
-            f"WHERE p.is_current AND lower(p.contractor_name) LIKE '%{literal}%' ESCAPE '\\' "
-            "ORDER BY p.contractor_id LIMIT 20"
+            "SELECT p.grower_id, g.station_id "
+            "FROM curated_pii.growers p "
+            "LEFT JOIN curated.growers g ON g.grower_id = p.grower_id AND g.is_current "
+            f"WHERE p.is_current AND lower(p.grower_name) LIKE '%{literal}%' ESCAPE '\\' "
+            "ORDER BY p.grower_id LIMIT 20"
         )
         try:
             result = self._athena(sql, PERSONAL_DATA, max_rows=20)
         except (SqlRejected, NotAllowed, QueryFailed) as error:
             return ToolResult(f"Търсенето не се получи: {error}", error=True)
         found = [
-            {"contractor_id": row[0], "contractor_type": row[1], "city": row[2]} for row in result.rows
+            {"contractor_id": row[0], "station_id": row[1]} for row in result.rows
         ]
         if not found:
             return ToolResult("Няма контрагент с такова име.")
@@ -413,8 +415,8 @@ def person_names(codes: list[int], *, aws, run_query, workgroup: str) -> dict[st
     (roles.assume_user_role). The answer is for the browser only: it is never
     added to a conversation, a saved report or a log."""
     sql = (
-        "SELECT contractor_id, contractor_name FROM curated_pii.contractors "
-        f"WHERE is_current AND contractor_id IN ({', '.join(str(code) for code in codes)})"
+        "SELECT grower_id, grower_name FROM curated_pii.growers "
+        f"WHERE is_current AND grower_id IN ({', '.join(str(code) for code in codes)})"
     )
     check_sql(sql, DATABASES[PERSONAL_DATA])
     result = run_query(aws, sql, workgroup, max_rows=len(codes))
