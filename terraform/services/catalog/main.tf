@@ -1,4 +1,4 @@
-# Catalog side of the lake (docs/architecture.md §5.4): one Glue database
+# Catalog side of the lake (README.md): one Glue database
 # per zone. The databases are empty until the ingest pipeline creates
 # tables. Names have no environment suffix because dev and prod are
 # separate AWS accounts, and the analyst permission set in the organization's foundations repository
@@ -10,7 +10,7 @@ resource "aws_glue_catalog_database" "zone" {
   description = "${each.key} zone of the ${var.environment} data lake"
 }
 
-# Personal data from curated (issue #74, docs/architecture.md 5.2). Its
+# Personal data from curated (issue #74, README.md). Its
 # tables point under pii/ in the curated bucket. The name is fixed by the
 # access rules in the organization's foundations repository: analysts and engineers are denied it, only
 # the personal-data group (WinelakeAnalystPersonalData) may read it.
@@ -19,7 +19,7 @@ resource "aws_glue_catalog_database" "curated_pii" {
   description = "Personal data from the curated zone of the ${var.environment} data lake (issue #74)"
 }
 
-# Workgroup for Winelake employees (docs/architecture.md §5.4). The analyst
+# Workgroup for Winelake employees (README.md). The analyst
 # permission set in the organization's foundations repository only allows this workgroup, by name.
 # A single query may scan at most 1 GiB, which caps the cost of a mistake.
 resource "aws_athena_workgroup" "analysts" {
@@ -67,7 +67,7 @@ resource "aws_athena_workgroup" "analysts_pii" {
 }
 
 # Workgroups for Winelake Reports, the AI reports app
-# (docs/project/AI_REPORTS_BUILD_PLAN.md). The agent runs every query as the
+# (docs/reports-setup.md). The agent runs every query as the
 # user's role: reports-general-<env> may use only "reports", reports-pii-<env>
 # only "reports-pii" (services/reports/roles.tf). Two workgroups for the same
 # reason as analysts / analysts-pii: an answer from curated_pii is a file of
@@ -94,7 +94,7 @@ resource "aws_athena_workgroup" "reports" {
   }
 }
 
-# Workgroup for the ingest pipeline (docs/architecture.md §5.4). Its own
+# Workgroup for the ingest pipeline (README.md). Its own
 # workgroup keeps the pipeline's query cost apart from the analysts' and
 # its results under their own prefix. The limit is higher than for
 # analysts because the nightly merge reads whole tables, but it still
@@ -147,7 +147,7 @@ resource "aws_athena_workgroup" "primary" {
   }
 }
 
-# Daily scan alarm per workgroup (docs/architecture.md §5.4). Athena has
+# Daily scan alarm per workgroup (README.md). Athena has
 # no monthly cap that stops queries, only the per-query limit above. This
 # tells us the same day when a workgroup scans more than it should, for
 # example a loop of queries that are each under the limit. It only mails;

@@ -429,7 +429,7 @@ def config_from_env(env=os.environ) -> dict:
         "identity_store_id": env.get("IDENTITY_STORE_ID", ""),
         "analysts_group_id": env["ANALYSTS_GROUP_ID"],
         "personal_data_group_id": env["PERSONAL_DATA_GROUP_ID"],
-        "freshness_table": env.get("FRESHNESS_TABLE", "sales_lines"),
+        "freshness_table": env.get("FRESHNESS_TABLE", "deliveries"),   # a winelake table every night merges
         "prompt_cache": env.get("PROMPT_CACHE", "1") == "1",
         "store_bucket": env["STORE_BUCKET"],
         "store_table": env["STORE_TABLE"],

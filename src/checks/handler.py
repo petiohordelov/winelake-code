@@ -20,11 +20,11 @@ files with DuckDB:
 
   warns (the night goes on, the daily 'loaded' mail lists it):
     4. a foreign key matches less than its registry `foreign_key_min_match`
-       (percent, from the real match rate; docs/erp/caveats.md 14). Only
+       (percent, from the real match rate). Only
        non-empty values count, and only keys whose target table is in the
        registry (not foreign_key_pending);
-    5. dates outside CHECKS_DATE_MIN..CHECKS_DATE_MAX (docs/erp/caveats.md 8:
-       the real export has a few typo years, so they never fail a night).
+    5. dates outside CHECKS_DATE_MIN..CHECKS_DATE_MAX (the real
+       export has a few typo years, so they never fail a night).
        They are returned apart (date_warnings): the same every night, so the
        mail lists them but its subject does not count them (#89 review).
 

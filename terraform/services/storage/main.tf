@@ -1,5 +1,5 @@
 # Storage layer of the lake: one KMS key and the zone buckets
-# (docs/architecture.md §5.1). Only landing exists so far — raw, stage and
+# (README.md). Only landing exists so far — raw, stage and
 # curated follow the same pattern.
 
 resource "aws_kms_key" "lake" {
@@ -90,7 +90,7 @@ data "aws_iam_policy_document" "landing_scan_tag" {
   }
 }
 
-# Raw: the as-received archive (docs/architecture.md §5.1). Objects move to
+# Raw: the as-received archive (README.md). Objects move to
 # Deep Archive after 90 days and are deleted after 455; the copy in the second
 # region (services/raw_backup, #116) keeps them longer.
 module "raw" {
@@ -103,7 +103,7 @@ module "raw" {
   noncurrent_version_expiration_days = var.raw_noncurrent_version_expiration_days
 }
 
-# Stage: typed daily snapshots per table (docs/architecture.md §5.1).
+# Stage: typed daily snapshots per table (README.md).
 module "stage" {
   source = "../../modules/lake_bucket"
 
@@ -112,7 +112,7 @@ module "stage" {
   expiration_days = var.stage_expiration_days
 }
 
-# Curated: permanent Iceberg tables (docs/architecture.md §5.1). No
+# Curated: permanent Iceberg tables (README.md). No
 # expiration or transition -- current objects are kept forever.
 #
 # Old versions are a different matter (issue #74). Iceberg replaces and
@@ -131,7 +131,7 @@ module "curated" {
   extra_policy_json                  = data.aws_iam_policy_document.erasure_list.json
 }
 
-# The erasure list (#148, docs/erase-a-person.md): control/erased-contractors.json
+# The erasure list (#148, schemas/erasure/): control/erased-contractors.json
 # in curated holds the codes of people who must stay erased. Curated is the
 # only zone where an object is kept for good. Real codes, so only the
 # principals named per environment may touch control/: the writers put and
@@ -182,7 +182,7 @@ data "aws_iam_policy_document" "erasure_list" {
   }
 }
 
-# Athena query results (docs/architecture.md §5.4). Athena writes every
+# Athena query results (README.md). Athena writes every
 # answer to S3 as a file. One bucket, two prefixes set by the workgroups:
 # analysts/ and pipeline/ -- pipeline results can contain personal data
 # from raw and stage, and the analyst permission set only reaches
@@ -205,7 +205,7 @@ module "athena_results" {
 }
 
 # Reports: the conversations and saved reports of Winelake Reports
-# (docs/project AI_REPORTS_BUILD_PLAN, Task 5; the index table and the agent's
+# (docs/reports-setup.md; the index table and the agent's
 # access are in services/reports/store.tf). Kept one year: an object goes 365
 # days after it was last written (a conversation is rewritten on every
 # message), its old versions a day after they stop being current, and the
@@ -222,7 +222,7 @@ module "reports" {
 }
 
 # Access logs: records who read/wrote objects in the logged buckets (the
-# logged_buckets map below; docs/architecture.md §7). A separate,
+# logged_buckets map below; README.md). A separate,
 # purpose-built bucket -- not the lake_bucket module -- because it needs
 # different encryption (SSE-S3, not KMS) and must never log itself.
 

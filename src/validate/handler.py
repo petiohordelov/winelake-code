@@ -224,7 +224,7 @@ DATE_FORMAT = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def export_key(date: str) -> str:
-    """'2026-03-04' -> 'incoming/dt=2026-03-04/export.zip' (docs/architecture.md Sec 4).
+    """'2026-03-04' -> 'incoming/dt=2026-03-04/export.zip' (README.md).
 
     The date must look exactly like YYYY-MM-DD, so a strange input can never
     point the Lambda at another object in the bucket.
@@ -281,7 +281,7 @@ def scan_gate(s3_client, bucket: str, key: str, scan: dict | None,
     status = next((t["Value"] for t in response.get("TagSet", []) if t["Key"] == SCAN_TAG), None)
     if status is None:
         return ["malware scan: the current export.zip has no scan result (uploaded before the scan, "
-                "or not scanned yet); upload it again, see docs/rerun-a-night.md"], None
+                "or not scanned yet); upload it again, see README.md"], None
     if status != CLEAN:
         return [f"malware scan: {status}, export.zip not opened"], None
     return [], response.get("VersionId")

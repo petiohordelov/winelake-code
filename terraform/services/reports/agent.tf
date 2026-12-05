@@ -1,4 +1,4 @@
-# The agent of Winelake Reports (docs/project/AI_REPORTS_BUILD_PLAN.md, Task 4):
+# The agent of Winelake Reports (docs/reports-setup.md):
 # one container on AgentCore Runtime (src/reports_agent), called straight from
 # the browser with the user's Cognito token. The runtime checks the token; the
 # container asks Claude through the EU inference profile and runs every

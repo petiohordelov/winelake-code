@@ -1,4 +1,4 @@
-# Conversations and saved reports (docs/project/AI_REPORTS_BUILD_PLAN.md,
+# Conversations and saved reports (docs/reports-setup.md,
 # Task 5; the code is src/reports_agent/store.py). The content is in the
 # bucket winelake-<env>-reports (services/storage, so it gets the lake
 # bucket baseline, access logging and the DataLakeProtection SCP); this

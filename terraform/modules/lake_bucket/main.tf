@@ -1,7 +1,7 @@
 # One data lake zone = one bucket with the same baseline every time:
 # KMS-encrypted, private, TLS-only, and versioned unless the caller turns
 # versioning off. Zones differ only in how long they keep data
-# (docs/architecture.md §5.1).
+# (README.md).
 
 resource "aws_s3_bucket" "this" {
   bucket = var.bucket_name

@@ -31,7 +31,7 @@ is_current and is_deleted. For one night D:
   Rows are compared column by column (IS DISTINCT FROM), so a column added
   later, empty for the old rows, does not make every row look changed.
 
-Personal data (docs/architecture.md 5.2): a pii column goes to the table
+Personal data (README.md): a pii column goes to the table
 curated_pii.<name> under pii/, with the same key and the same history, never to
 the main table. A pii_unless column is in both: in the main table only on the
 rows its condition allows (a customer's name, not a supplier's), NULL on

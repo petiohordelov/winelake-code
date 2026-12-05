@@ -50,7 +50,7 @@ terraform apply
   path `/datalake/`, and only if they carry the boundary from `boundary.tf`.
   If a workload needs a permission the boundary does not have, the boundary
   is changed here first. The only user so far is `erp-uploader`
-  (`services/erp_upload`, [docs/erp-upload.md](../../../docs/erp-upload.md)).
+  (`services/erp_upload`, [README.md](../../../README.md)).
   CI can never create access keys or console passwords; an administrator
   creates the uploader's key by hand.
 * New AWS service in the lake → add it to `LakeServices` in `github_oidc.tf`

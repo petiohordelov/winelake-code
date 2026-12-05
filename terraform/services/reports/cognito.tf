@@ -1,4 +1,4 @@
-# Sign-in for Winelake Reports (#124, docs/project AI_REPORTS_BUILD_PLAN Task 2).
+# Sign-in for Winelake Reports (#124, docs/reports-setup.md).
 #
 # Identity Center (SAML app "Winelake Reports") -> this Cognito user pool (SAML
 # identity provider) -> the page gets a Cognito access token -> the agent on

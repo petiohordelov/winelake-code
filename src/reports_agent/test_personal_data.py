@@ -1,4 +1,4 @@
-"""Personal data, end to end with fakes (docs/project plan, Task 7).
+"""Personal data, end to end with fakes (docs/reports-setup.md).
 
 The rule under test: the model works with codes only. The personal-data
 role is used by two fixed queries of ours and by nothing the model writes:

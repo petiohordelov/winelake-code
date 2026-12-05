@@ -1,6 +1,6 @@
 # Watchdog: a scheduled Lambda that checks every morning whether last
 # night's ERP export arrived, and alerts the "delivery" SNS topic if not
-# (docs/architecture.md Sec 5.3, docs/onboarding.md task 6).
+# (README.md).
 
 data "aws_caller_identity" "current" {}
 

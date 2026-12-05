@@ -1,4 +1,4 @@
-# The page of Winelake Reports (docs/project/AI_REPORTS_BUILD_PLAN.md, Task 6):
+# The page of Winelake Reports (docs/reports-setup.md):
 # the static files of web/reports in a private bucket, served by CloudFront.
 # The page signs the user in through Cognito (cognito.tf) and then calls the
 # agent (agent.tf) straight from the browser; nothing here sees a token or a

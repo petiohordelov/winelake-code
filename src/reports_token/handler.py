@@ -3,7 +3,7 @@
 Puts the user's e-mail into the access token. The reports agent receives only
 the access token, and by default it carries `username`, not the e-mail. The
 agent needs the e-mail to look the user up in Identity Center and to set it as
-the source identity on every Athena query (docs/project plan, Task 3).
+the source identity on every Athena query (docs/reports-setup.md).
 
 The e-mail comes from the SAML assertion of the Identity Center app and is
 written again on every sign-in. The app client grants no

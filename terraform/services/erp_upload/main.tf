@@ -1,5 +1,5 @@
 # The identity the ERP owners' nightly job uses to upload export.zip into
-# landing (docs/architecture.md §4). It runs on a server in their data
+# landing (README.md). It runs on a server in their data
 # center, outside AWS, so it cannot use SSO or a role — it is an IAM user
 # with an access key.
 #
@@ -9,7 +9,7 @@
 #
 # The access key is NOT created here: a key made by Terraform ends up in
 # plaintext in the state. An administrator creates it by hand and hands it
-# over (docs/erp-upload.md). CI is not allowed to create keys at all.
+# over (README.md). CI is not allowed to create keys at all.
 
 data "aws_caller_identity" "current" {}
 

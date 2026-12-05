@@ -69,7 +69,7 @@ data "aws_iam_policy_document" "workload_boundary" {
     resources = ["*"]
   }
 
-  # --- AI reports (docs/project/AI_REPORTS_BUILD_PLAN.md, Task 0 spike) ---
+  # --- AI reports (docs/reports-setup.md) ---
   # The agent runs on AgentCore Runtime. Its role pulls its own image, calls
   # Claude through the EU inference profile, hands every Athena query to the
   # user's role and keeps conversations in DynamoDB. Narrower than DataPlane

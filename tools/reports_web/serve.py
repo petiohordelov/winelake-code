@@ -15,9 +15,7 @@ Two ways to run it, from the repo root:
         http://localhost:8765/callback is an allowed callback of the dev
         client only.
 
-Standard library only, except for the two fixed reports of the mock („партида“
-and „работна карта“), which run the agent's own page builders on the tests'
-invented lake and so need duckdb (src/reports_agent/requirements-dev.txt).
+Standard library only.
 Not deployed anywhere; if the CSP changes in web.tf, change it here too.
 """
 
@@ -135,23 +133,6 @@ def mock_report() -> dict:
         "created_at": "2026-11-15T09:12:00+00:00",
         "personal_data": False,
     }
-
-
-def mock_fixed_report(kind: str) -> dict:
-    """The batch trace or the work cards, built by the agent's own code
-    (src/reports_agent/fixed_reports.py) from the invented lake of its tests."""
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src" / "reports_agent"))
-    import fixed_reports
-    import test_fixed_reports as sample
-
-    query = sample.lake_query(sample.sample_lake())
-    if kind == "trace":
-        report, _ = fixed_reports.trace_batch("L214110326", query=query, with_people=True)
-    else:
-        report, _ = fixed_reports.work_cards_on("2026-03-11", query=query)
-    return {**report, "data_as_of": "2026-03-11", "created_by": "demo@winelake.example",
-            "created_at": "2026-11-18T09:12:00+00:00", "personal_data": kind == "trace"}
 
 
 class Mock:

@@ -16,11 +16,10 @@ runtime).
 | `img/` | the winelake logo and the tab icon |
 | `fonts/`, `fonts.css` | Sofia Sans, with the Bulgarian letterforms (`lang="bg"` switches them on) |
 
-The batch trace and the work cards are fixed reports: the agent's own code
-(`src/reports_agent/fixed_reports.py`) writes their HTML, with two classes the
-model never uses: `page` (one work card, a new sheet on paper) and `facts`
-(the short label/value table). Both are on the allow-list in `report.mjs`
-and styled in `report.css` / `print.css`.
+Two classes, `page` (a new sheet on paper) and `facts` (a short label/value
+table), are on the allow-list in `report.mjs` and styled in `report.css` /
+`print.css` for fixed reports: the original project had them (a batch trace,
+work cards), winelake has none yet.
 
 ## How a report is kept harmless
 

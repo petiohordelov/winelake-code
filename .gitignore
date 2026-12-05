@@ -39,9 +39,6 @@ build/
 *.csv
 *.parquet
 *.duckdb
-# The one exception: column names and types of the export, no values
-# (docs/erp/README.md). Any other CSV stays out.
-!docs/erp/column-map.csv
 
 # Editors / OS
 .idea/

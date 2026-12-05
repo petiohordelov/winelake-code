@@ -101,4 +101,4 @@ def test_unscanned_mail_goes_to_the_given_topic_and_names_only_the_date():
     call = sns.published[0]
     assert call["TopicArn"] == "arn:aws:sns:eu-central-1:123456:pipeline"
     assert "2026-07-15" in call["Subject"]
-    assert "docs/rerun-a-night.md" in call["Message"]
+    assert "README.md" in call["Message"]

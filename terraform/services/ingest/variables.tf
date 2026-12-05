@@ -179,7 +179,7 @@ variable "checks_min_rows_for_shrink" {
 }
 
 variable "checks_date_min" {
-  description = "Dates before this (YYYY-MM-DD) are counted as warnings (docs/erp/caveats.md 8)."
+  description = "Dates before this (YYYY-MM-DD) are counted as warnings."
   type        = string
 }
 

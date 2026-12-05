@@ -1,4 +1,4 @@
-"""Erasing a person (#148, docs/erase-a-person.md): the list and the columns.
+"""Erasing a person (#148, schemas/erasure/): the list and the columns.
 
 Two inputs, kept apart on purpose:
 

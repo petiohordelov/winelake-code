@@ -22,7 +22,7 @@ module "storage" {
   landing_tag_admins = var.erasure_list_admins
 }
 
-# A copy of raw in the second region (#116, docs/restore-raw.md).
+# A copy of raw in the second region (#116, README.md).
 module "raw_backup" {
   source = "../../services/raw_backup"
 
@@ -162,7 +162,7 @@ import {
 # Winelake Reports (services/reports): the sign-in, the hosted agent and the
 # web page. The groups and the group lookup role come from jury_access: the
 # jury's two accounts are the reports users. Sign-in needs the Identity Center
-# SAML app, made by hand (docs/reports-sign-in.md); until its metadata URL is
+# SAML app, made by hand (docs/reports-setup.md); until its metadata URL is
 # set, only the pool, the page, the image repository and the roles exist.
 module "reports" {
   source = "../../services/reports"

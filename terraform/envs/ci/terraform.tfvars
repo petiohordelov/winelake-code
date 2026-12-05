@@ -77,7 +77,7 @@ checks_date_max             = "2030-01-01"
 
 reports_retention_days = 365
 
-# Winelake Reports (services/reports). Sign-in: docs/reports-sign-in.md. The
+# Winelake Reports (services/reports). Sign-in: docs/reports-setup.md. The
 # metadata URL stays empty until the Identity Center SAML app is made by hand.
 # localhost is allowed for running the page from a laptop
 # (tools/reports_web/serve.py) against the real agent.

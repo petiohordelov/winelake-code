@@ -169,7 +169,7 @@ resource "aws_iam_role_policy" "ingest_events" {
 # detail, and this one (issue #71 review). Same pattern as the watchdog alarm.
 resource "aws_cloudwatch_metric_alarm" "ingest_failed" {
   alarm_name        = "${var.name_prefix}ingest-${var.environment}-failed"
-  alarm_description = "A run of the state machine ${var.name_prefix}ingest-${var.environment} failed. Open it in the Step Functions console; how to rerun the night is in docs/rerun-a-night.md."
+  alarm_description = "A run of the state machine ${var.name_prefix}ingest-${var.environment} failed. Open it in the Step Functions console; how to rerun the night is in README.md."
 
   namespace   = "AWS/States"
   metric_name = "ExecutionsFailed"

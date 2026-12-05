@@ -1,4 +1,4 @@
-# Notifications for the pipeline (docs/architecture.md §5.3). Two topics,
+# Notifications for the pipeline (README.md). Two topics,
 # different audiences: "delivery" tells the ERP owners (and the data team)
 # when the nightly export didn't arrive; "pipeline" tells the data team only
 # when an ingest run itself failed, since the ERP owners can't act on a

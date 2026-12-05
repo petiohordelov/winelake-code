@@ -5,7 +5,7 @@
 
 Amounts are in euro unless leva are asked for by name: Bulgaria has been in
 the euro area since 01.01.2026 and the app shows every amount in EUR
-(docs/project plan, "Euro").
+(docs/reports-setup.md).
 """
 
 import csv

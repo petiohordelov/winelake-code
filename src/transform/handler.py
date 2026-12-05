@@ -3,14 +3,14 @@
 For each raw dt=<date>/<TABLE>.csv.gz: decode cp1251 to a UTF-8 temp file,
 let DuckDB read it with every column as text, and write one Parquet file to
 stage <table>/dt=<date>/data.parquet with the names and types from the
-registry (schemas/<TABLE>.yml). Everything is carried (docs/architecture.md
+registry (schemas/<TABLE>.yml). Everything is carried (README.md
 5.2): an unknown column goes through as text under its source name, a table
 with no registry file goes through all text, dropped columns are left out, a
 missing expected column is written empty. A value that cannot be cast
 becomes null and is counted per column. Logs and errors hold table and
 column names and counts only, never values.
 
-Erasing a person (#148, docs/erase-a-person.md): the night is given the ids
+Erasing a person (#148, schemas/erasure/): the night is given the ids
 on the erasure list and the rules in schemas/erasure/columns.yml. In a
 drop_rows_by table the person's rows are left out; in each of a table's
 code_columns the code becomes -1 and the columns that could still name the person are

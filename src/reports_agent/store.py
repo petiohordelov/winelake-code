@@ -1,4 +1,4 @@
-"""Where conversations and saved reports live (docs/project plan, Task 5).
+"""Where conversations and saved reports live (docs/reports-setup.md).
 
 Two places, one per job:
 

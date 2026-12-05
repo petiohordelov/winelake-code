@@ -1,6 +1,6 @@
 # A copy of raw in a second region (#116). If eu-central-1 lost the lake, or
 # someone deleted it, raw is what everything is rebuilt from: stage and
-# curated come back by replaying the nights (docs/restore-raw.md).
+# curated come back by replaying the nights (README.md).
 #
 # Raw only. Landing still holds the USERS1 passwords. Curated can't be
 # copied: Iceberg files point at the Frankfurt bucket by full path, and the

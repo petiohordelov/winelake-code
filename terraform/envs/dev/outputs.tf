@@ -40,7 +40,7 @@ output "jury_user_names" {
 }
 
 output "reports_saml_acs_url" {
-  description = "ACS URL for the Identity Center SAML app (docs/reports-sign-in.md)."
+  description = "ACS URL for the Identity Center SAML app (docs/reports-setup.md)."
   value       = module.reports.saml_acs_url
 }
 

@@ -22,9 +22,8 @@ export const FRAME_SHELL =
 
 // What knowledge/30-spravka.md allows the agent to write. The agent's
 // make_report already refuses anything else; this is the second net.
-// The classes page and facts are written only by the fixed reports
-// (src/reports_agent/fixed_reports.py): one work card per printed page, and
-// the short table of a card's or a batch's own facts.
+// The classes page and facts are kept for fixed reports (one page per printed
+// sheet, a short table of facts); winelake has none yet (tools.py).
 const TAGS = new Set(["H2", "H3", "P", "UL", "OL", "LI", "TABLE", "THEAD", "TBODY", "TFOOT", "TR", "TH", "TD", "STRONG", "EM", "BR", "DIV", "SPAN"]);
 const DROPPED = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "TEMPLATE", "NOSCRIPT", "SVG", "MATH", "FORM", "HEAD", "TITLE"]);
 const CLASSES = new Set(["num", "total", "note", "kpis", "kpi", "kpi-label", "kpi-value", "page", "facts"]);

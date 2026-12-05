@@ -165,3 +165,23 @@ def test_coming_is_told_apart_from_never():
 
 def test_an_empty_period_is_not_called_coming():
     assert "важи само за областите по-горе, не за периоди" in prompt.fixed_text()
+
+
+def test_every_table_the_model_is_shown_exists():
+    # The jury, 05.12: the bot was shown marts.sales_lines, a table of the
+    # project winelake was built from, and the "data as of" read a table that
+    # isn't here either. Every table named in what the model reads, and the
+    # one the app reads the night from, must exist in this repository.
+    curated = set()
+    for path in (REPO / "schemas").glob("*.yml"):
+        found = re.search(r"^curated_table:\s*(\S+)", path.read_text(encoding="utf-8"), re.M)
+        if found:
+            curated.add(found.group(1))
+    marts = {path.stem for path in VIEWS.glob("*.yml")}
+    shown = prompt.fixed_text() + " ".join(spec["description"] for spec in tools.TOOL_SPECS)
+    named = set(re.findall(r"\b(marts|curated)\.([a-z_][a-z0-9_]*)", shown))
+    missing = sorted(f"{db}.{name}" for db, name in named
+                     if name not in (marts if db == "marts" else curated))
+    assert not missing, f"shown to the model, but not in this repository: {missing}"
+    default = re.search(r'"FRESHNESS_TABLE", "([a-z_]+)"', (Path(__file__).parent / "app.py").read_text(encoding="utf-8"))
+    assert default and default.group(1) in curated, "the app reads the night from a table that isn't here"

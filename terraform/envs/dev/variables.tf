@@ -273,7 +273,7 @@ variable "reports_domain_prefix" {
 }
 
 variable "reports_saml_metadata_url" {
-  description = "Metadata URL of the Identity Center SAML app \"Winelake Reports\"; empty until the app is made by hand (docs/reports-sign-in.md)."
+  description = "Metadata URL of the Identity Center SAML app \"Winelake Reports\"; empty until the app is made by hand (docs/reports-setup.md)."
   type        = string
 }
 

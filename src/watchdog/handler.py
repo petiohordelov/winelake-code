@@ -1,8 +1,7 @@
 """Watchdog Lambda: checks whether today's ERP export arrived in landing,
 and whether GuardDuty scanned it.
 
-See docs/architecture.md Sec 5.3 and docs/onboarding.md task 6. The scan
-check is #120: ingest starts on the scan result, not on the upload, so an
+The scan check is #120: ingest starts on the scan result, not on the upload, so an
 export whose scan never reports starts no run and sends no mail. The
 watchdog is the one that notices.
 """
@@ -32,7 +31,7 @@ def export_has_arrived(s3_client, bucket: str, date: str) -> bool:
 
     `date` is the export's partition date, formatted YYYY-MM-DD, matching
     the `incoming/dt=YYYY-MM-DD/export.zip` key the ERP owners' nightly job
-    uploads to (docs/architecture.md Sec 4).
+    uploads to (README.md).
     """
     key = f"incoming/dt={date}/export.zip"
     response = s3_client.list_objects_v2(Bucket=bucket, Prefix=key)
@@ -74,7 +73,7 @@ def notify_unscanned_export(sns_client, topic_arn: str, date: str) -> None:
             f"incoming/dt={date}/export.zip is in landing, but it has no {SCAN_TAG} tag "
             "at 06:00: GuardDuty has not reported a scan result, so ingest has not "
             "started for this night. Check the malware protection plan on landing; "
-            "how to load the night is in docs/rerun-a-night.md."
+            "how to load the night is in README.md."
         ),
     )
 
@@ -86,10 +85,9 @@ def notify_missing_export(sns_client, topic_arn: str, date: str) -> None:
     client is passed in, so tests can supply a fake one instead of sending
     a real notification.
 
-    Message text is the one docs/architecture.md Sec 5.3 already specifies,
-    in Bulgarian -- the ERP owners read this, not us. `date` comes in as
-    YYYY-MM-DD (our internal format); the message shows it as DD.MM.YYYY,
-    the way the architecture doc's own example does.
+    The message is in Bulgarian -- the ERP owners read this, not us. `date`
+    comes in as YYYY-MM-DD (our internal format); the message shows it as
+    DD.MM.YYYY.
     """
     display_date = datetime.strptime(date, "%Y-%m-%d").strftime("%d.%m.%Y")
     message = (

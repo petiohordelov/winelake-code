@@ -158,7 +158,7 @@ resource "aws_iam_role" "deploy" {
 # fenced off by ci_guardrails and the DataLakeProtection SCP instead.
 #trivy:ignore:AWS-0345
 data "aws_iam_policy_document" "deploy" {
-  # The services the lake is built from (docs/architecture.md). A new service
+  # The services the lake is built from (README.md). A new service
   # means a change here — deliberate: it is the moment to talk about why.
   statement {
     sid = "LakeServices"

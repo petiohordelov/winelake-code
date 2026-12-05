@@ -1,4 +1,4 @@
-// Winelake Reports, the page (docs/project AI_REPORTS_BUILD_PLAN, Task 6).
+// Winelake Reports, the page (docs/reports-setup.md).
 //
 // One static page. It signs the user in through Cognito (which sends them to
 // Identity Center), then talks straight to the agent on AgentCore Runtime with

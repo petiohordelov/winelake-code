@@ -1,5 +1,5 @@
 """The tool loop: plain Bedrock Converse (streamed), our own loop, no agent
-framework (docs/project plan, decisions).
+framework (docs/reports-setup.md).
 
 One user message is one `run_turn`: call the model, stream its text to the
 page, run the tools it asks for, give it the results, and again until it

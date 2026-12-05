@@ -3,7 +3,7 @@ name order, then a few lines that change (today, the last loaded night, what
 the user may see).
 
 The knowledge files are what replaces "explaining the lake" to the model
-(docs/project plan): the glossary, the traps, one section per mart, the
+(docs/reports-setup.md): the glossary, the traps, one section per mart, the
 house style of a report. A new mart is a new file there, one small PR; the
 number in front of the name sets the order.
 

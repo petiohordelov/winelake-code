@@ -277,7 +277,7 @@
         "skipped": "{% [$states.result[skipped = true].table] %}",
         "added": "{% $merge([{}, $states.result.added_columns]) %}",
         "dropped": "{% $append([], $states.result.dropped) %}",
-        "warnings": "{% $append($warnings, $map($append([], $states.result.unmarked), function($t) { $t & ': no merged_night, merged as a first night, see step f of docs/erase-a-person.md' })) %}"
+        "warnings": "{% $append($warnings, $map($append([], $states.result.unmarked), function($t) { $t & ': no merged_night, merged as a first night, see schemas/erasure/' })) %}"
       },
       "Output": {},
       "Catch": [

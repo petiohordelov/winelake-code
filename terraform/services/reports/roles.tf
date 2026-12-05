@@ -1,5 +1,5 @@
 # The two roles every query of Winelake Reports runs as
-# (docs/project/AI_REPORTS_BUILD_PLAN.md, "Rights"). The agent never queries
+# (docs/reports-setup.md). The agent never queries
 # with its own role: for each request it assumes one of these with the
 # user's e-mail as source identity (src/reports_agent/roles.py), so
 # CloudTrail names the person behind every query.
